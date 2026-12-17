@@ -246,6 +246,9 @@ public class CrossJoinRecordCursorFactory extends AbstractJoinRecordCursorFactor
 
         @Override
         public long size() {
+            if (isKnownEmpty) {
+                return 0;
+            }
             if (keyFilterGate.hasFilter()) {
                 return -1;
             }
@@ -284,7 +287,7 @@ public class CrossJoinRecordCursorFactory extends AbstractJoinRecordCursorFactor
 
         @Override
         public void skipRows(Counter rowCount, long maxRowsAfterSkip) {
-            if (rowCount.get() == 0) {
+            if (isKnownEmpty || rowCount.get() == 0) {
                 return;
             }
             if (keyFilterGate.hasFilter()) {

@@ -11989,6 +11989,10 @@ public class JoinTest extends AbstractCairoTest {
                                             Frame forward scan on: b
                             """);
             assertJoinFilterEvaluationCount(query, 1, 0);
+            // LIMIT with an offset skips rows of the CROSS join, which reads no row of its slave either
+            assertJoinFilterEvaluationCount("SELECT a.k, b.k bk FROM " + emptyA + " CROSS JOIN " + filteredB + " LIMIT 5, 10", 0, 0);
+            assertJoinFilterEvaluationCount("SELECT count() FROM (SELECT a.k, b.k bk FROM " + emptyA + " CROSS JOIN " + filteredB + " LIMIT 10)", 1, 0);
+            assertJoinFilterEvaluationCount("SELECT a.k, b.k bk FROM " + emptyA + " CROSS JOIN " + filteredB + " UNION ALL SELECT a.k, b.k bk FROM " + emptyA + " CROSS JOIN " + filteredB + " LIMIT 5, 10", 0, 0);
             // the first LEFT join filters its rows
             query = "SELECT a.k, b.k bk FROM " + emptyA + " LEFT JOIN c ON a.k = c.y AND a.x > c.y LEFT JOIN " + filteredB + " ON a.k = b.k";
             assertQuery(query)
